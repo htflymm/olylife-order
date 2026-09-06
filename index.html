@@ -202,7 +202,7 @@
       eng:"OlyLife Galaxy G-One",
       price:500,
       img: ADM+"OLY-PKG004.png",
-      note:"買兩組，贈送葉黃素一盒",
+      discontinued: true,  // ← 停售：顯示停售標籤，禁止加入購物清單
       videos:[
         { id:"hSWOlvgGPcU", label:"產品介紹" },
       ],
@@ -226,6 +226,7 @@
       eng:"OlyLife A9 Smart Anion BamaAir",
       price:500,
       img: ADM+"OLY-HCA005.png",
+      discontinued: true,  // ← 停售：顯示停售標籤，禁止加入購物清單
       videos:[
         { id:"VbENzaOff_4", label:"產品介紹" },
       ],
@@ -255,6 +256,12 @@
       desc:"結合太赫茲波、PEMF 超長波、熱能傳導與氣流按摩四項技術，透過可控氣流提供均勻壓力，有助支援健康循環、舒緩疼痛與肌肉放鬆、排除寒氣與濕氣。附智能支架免手持設計，一鍵溫度選擇，操作便利。",
     },
   ];
+
+  // 顯示用排序：在售商品在前、停售商品集中在最後
+  // （sort 為穩定排序，同組內維持原始順序）
+  const PRODUCTS_SORTED = [...PRODUCTS].sort(
+    (a, b) => (a.discontinued ? 1 : 0) - (b.discontinued ? 1 : 0)
+  );
 
   const POSITIONS = [
     { key:"main",  label:"第一球", desc:"主要入單位置" },
@@ -731,7 +738,7 @@
 
                       {/* Product grid: 2 columns */}
                       <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:10}}>
-                        {PRODUCTS.map(prod => {
+                        {PRODUCTS_SORTED.map(prod => {
                           const qty    = form.positions[pos.key][prod.id] || 0;
                           const active = qty > 0;
                           const disc   = !!prod.discontinued; // 停售旗標
@@ -1376,7 +1383,8 @@
           <div style={{fontWeight:700, marginBottom:4, letterSpacing:"0.08em", color:"#b8d9bb"}}>
             VERSION HISTORY
           </div>
-          <div><strong style={{color:"#c8e6cb"}}>v7.1</strong>　貼上舊訂單可一併解析信用卡並自動帶入刷卡；收貨頁新增「三單位分別收件」進階選項（各球可貼上自動解析）</div>
+          <div><strong style={{color:"#c8e6cb"}}>v7.2</strong>　護眼儀 G1 與 A9 淨化儀標示停售；停售商品統一排到清單最後</div>
+          <div><strong style={{color:"#b8d9bb"}}>v7.1</strong>　貼上舊訂單可一併解析信用卡並自動帶入刷卡；收貨頁新增「三單位分別收件」進階選項（各球可貼上自動解析）</div>
           <div><strong style={{color:"#b8d9bb"}}>v7.0</strong>　SkyLine 與 P90+ 新增說明影片</div>
           <div><strong style={{color:"#b8d9bb"}}>v6.9</strong>　氫吧杯標示停售、禁止加入購物清單；收件人新增郵遞區號欄位</div>
           <div><strong style={{color:"#b8d9bb"}}>v6.8</strong>　產品卡片新增「觀看影片」功能，點擊展開 YouTube 內嵌播放器</div>
