@@ -271,6 +271,10 @@
 
   const MIN = 1000; // minimum USD per active position
 
+  // 運費比率：依產品金額的 10% 計算
+  // 註：運費不列入球位最低 $1,000 的達標判定，僅作應付總額顯示
+  const SHIP_RATE = 0.10;
+
   // ── ProdImage: graceful fallback if image fails to load ───────────
   function ProdImage({src, name}) {
     const [failed, setFailed] = useState(false);
@@ -525,6 +529,10 @@
 
     const grandTotal = POSITIONS.reduce((s, p) => s + posTotal(p.key), 0);
 
+    // 運費＝產品合計 × 10%，四捨五入到整數美金
+    const shipFee    = Math.round(grandTotal * SHIP_RATE);
+    const payTotal   = grandTotal + shipFee;
+
     // Validation: main must have items; any active position must reach $1,000
     const posOk = () =>
       Object.keys(form.positions.main).length > 0 &&
@@ -582,7 +590,12 @@
       out += "▶️手機號碼：" + form.phone + "\n";
       out += "▶️郵遞區號：" + form.postalCode + "\n";
       out += "▶️地址：" + form.address + "\n\n";
-      out += "▶️產品選擇（合計 $" + grandTotal.toLocaleString() + " 美金）\n";
+      // 產品區標頭：含運費與應付總額
+      // 單行會超過 LINE 的 14 全形字寬度而亂折，因此主動斷成兩行
+      out += "▶️產品選擇\n";
+      out += "（產品 $" + grandTotal.toLocaleString()
+           + " ＋運費 $" + shipFee.toLocaleString() + "\n";
+      out += "　＝應付 $" + payTotal.toLocaleString() + " 美金）\n";
       out += posLine + "\n\n";
       out += paySection + "\n\n";
       if (form.perUnitShipping) {
@@ -1060,10 +1073,27 @@
                       borderTop:"1px solid rgba(42,138,62,0.15)",
                       marginTop:8, paddingTop:8,
                       display:"flex", justifyContent:"space-between",
+                      fontWeight:600, color:"#3d6644", fontSize:"0.8rem",
+                    }}>
+                      <span>產品合計</span>
+                      <span>${grandTotal.toLocaleString()} 美金</span>
+                    </div>
+                    <div style={{
+                      marginTop:4,
+                      display:"flex", justifyContent:"space-between",
+                      fontWeight:600, color:"#3d6644", fontSize:"0.8rem",
+                    }}>
+                      <span>運費（10%）</span>
+                      <span>${shipFee.toLocaleString()} 美金</span>
+                    </div>
+                    <div style={{
+                      borderTop:"1px solid rgba(42,138,62,0.25)",
+                      marginTop:8, paddingTop:8,
+                      display:"flex", justifyContent:"space-between",
                       fontWeight:700, color:"#2a8a3e", fontSize:"0.92rem",
                     }}>
-                      <span>訂單合計</span>
-                      <span>${grandTotal.toLocaleString()} 美金</span>
+                      <span>應付總額</span>
+                      <span>${payTotal.toLocaleString()} 美金</span>
                     </div>
                   </div>
                 )}
@@ -1383,7 +1413,8 @@
           <div style={{fontWeight:700, marginBottom:4, letterSpacing:"0.08em", color:"#b8d9bb"}}>
             VERSION HISTORY
           </div>
-          <div><strong style={{color:"#c8e6cb"}}>v7.2</strong>　護眼儀 G1 與 A9 淨化儀標示停售；停售商品統一排到清單最後</div>
+          <div><strong style={{color:"#c8e6cb"}}>v7.3</strong>　訂單總覽與 LINE 訂單文字新增運費 10% 與應付總額</div>
+          <div><strong style={{color:"#b8d9bb"}}>v7.2</strong>　護眼儀 G1 與 A9 淨化儀標示停售；停售商品統一排到清單最後</div>
           <div><strong style={{color:"#b8d9bb"}}>v7.1</strong>　貼上舊訂單可一併解析信用卡並自動帶入刷卡；收貨頁新增「三單位分別收件」進階選項（各球可貼上自動解析）</div>
           <div><strong style={{color:"#b8d9bb"}}>v7.0</strong>　SkyLine 與 P90+ 新增說明影片</div>
           <div><strong style={{color:"#b8d9bb"}}>v6.9</strong>　氫吧杯標示停售、禁止加入購物清單；收件人新增郵遞區號欄位</div>
