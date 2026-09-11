@@ -190,6 +190,27 @@
     margin-top: 5px;
   }
 
+  /* 六星篩選 */
+  .star-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 13px;
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: var(--surface2);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .star-item.active {
+    background: var(--brand-light);
+    border-color: var(--brand);
+  }
+  .star-icon { font-size: 16px; line-height: 1; flex-shrink: 0; }
+  .star-label { font-size: 13px; color: var(--text-muted); line-height: 1.3; }
+  .star-item.active .star-label { color: var(--brand-text); font-weight: 500; }
+
   /* Action buttons */
   .actions {
     display: flex;
@@ -388,6 +409,37 @@
     <div class="row"><label class="field-label">有多少時間</label><input type="text" id="f-time-avail" placeholder="例：每週10小時、下班後2小時" /></div>
   </div>
 
+  <!-- 六星篩選 -->
+  <div class="section">
+    <div class="sec-title">
+      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" width="15" height="15"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      六星篩選
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" id="six-star-group">
+      <div class="star-item" onclick="toggleStar(this)" data-key="愛賺錢">
+        <span class="star-icon">💰</span><span class="star-label">愛賺錢</span>
+      </div>
+      <div class="star-item" onclick="toggleStar(this)" data-key="愛分享">
+        <span class="star-icon">🤝</span><span class="star-label">愛分享</span>
+      </div>
+      <div class="star-item" onclick="toggleStar(this)" data-key="積極">
+        <span class="star-icon">🔥</span><span class="star-label">積極</span>
+      </div>
+      <div class="star-item" onclick="toggleStar(this)" data-key="優秀">
+        <span class="star-icon">🏆</span><span class="star-label">優秀</span>
+      </div>
+      <div class="star-item" onclick="toggleStar(this)" data-key="我對他有影響力">
+        <span class="star-icon">🎯</span><span class="star-label">我對他有影響力</span>
+      </div>
+      <div class="star-item" onclick="toggleStar(this)" data-key="時間可以自己安排">
+        <span class="star-icon">🕐</span><span class="star-label">時間可以自己安排</span>
+      </div>
+    </div>
+    <div id="star-summary" style="margin-top: 12px; font-size: 13px; color: var(--text-hint); text-align: center; display: none;">
+      已選 <span id="star-count" style="color: var(--brand); font-weight: 600;">0</span> / 6 星
+    </div>
+  </div>
+
   <!-- Actions -->
   <div class="actions">
     <button class="btn-generate" onclick="generateOutput()">
@@ -425,6 +477,39 @@
     document.querySelectorAll('#inf-group .inf-btn').forEach(function(b, i) {
       b.classList.toggle('active', i < n);
     });
+  }
+
+  function toggleStar(el) {
+    el.classList.toggle('active');
+    var count = document.querySelectorAll('#six-star-group .star-item.active').length;
+    var summary = document.getElementById('star-summary');
+    document.getElementById('star-count').textContent = count;
+    summary.style.display = count > 0 ? 'block' : 'none';
+  }
+
+  function getStarOutput() {
+    var active = [];
+    document.querySelectorAll('#six-star-group .star-item.active').forEach(function(el) {
+      active.push(el.getAttribute('data-key'));
+    });
+    var total = document.querySelectorAll('#six-star-group .star-item').length;
+    if (active.length === 0) return '—';
+    return active.length + '/' + total + '　' + active.join('、');
+  }
+
+  function setStarFromText(text) {
+    var keys = ['愛賺錢','愛分享','積極','優秀','我對他有影響力','時間可以自己安排'];
+    document.querySelectorAll('#six-star-group .star-item').forEach(function(el) {
+      var key = el.getAttribute('data-key');
+      if (text.indexOf(key) !== -1) {
+        el.classList.add('active');
+      } else {
+        el.classList.remove('active');
+      }
+    });
+    var count = document.querySelectorAll('#six-star-group .star-item.active').length;
+    document.getElementById('star-count').textContent = count;
+    document.getElementById('star-summary').style.display = count > 0 ? 'block' : 'none';
   }
 
   function v(id) {
@@ -483,7 +568,10 @@
     lines.push('賺錢需求：' + (v('f-money') || '—'));
 
     lines.push('');
-    lines.push('📊 評估資料');
+    lines.push('⭐ 六星篩選');
+    lines.push('六星：' + getStarOutput());
+
+    lines.push('');
     lines.push('產品想法：'   + (v('f-product') || '—'));
     lines.push('直銷經驗：'   + (v('f-mlm') || '—'));
     lines.push('異議問題：'   + (v('f-objection') || '—'));
@@ -604,6 +692,9 @@
     var infMatch = infStr.match(/\((\d)\/5\)/);
     if (infMatch) setInf(parseInt(infMatch[1]));
 
+    /* 六星篩選 */
+    if (data['六星']) setStarFromText(data['六星']);
+
     /* 回饋 */
     var btn = document.getElementById('import-btn');
     btn.textContent = '✓ 已匯入！';
@@ -651,6 +742,17 @@
 <div class="wrap" style="margin-top: 40px;">
   <div style="border-top: 1px solid var(--border); padding-top: 16px; opacity: 0.45;">
     <div style="font-size: 10px; font-weight: 600; color: var(--text-hint); letter-spacing: 0.1em; margin-bottom: 10px;">版本紀錄</div>
+
+    <div style="margin-bottom: 10px;">
+      <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
+        <span style="font-size: 11px; font-weight: 600; color: var(--text-muted);">v1.4</span>
+        <span style="font-size: 10px; color: var(--text-hint);">2026-09-11</span>
+        <span style="font-size: 10px; padding: 1px 6px; border-radius: 20px; background: #E6F1FB; color: #185FA5; border: 1px solid #378ADD30;">新增</span>
+      </div>
+      <div style="font-size: 11px; color: var(--text-hint); line-height: 1.65; padding-left: 2px;">
+        六星篩選區塊：愛賺錢、愛分享、積極、優秀、我對他有影響力、時間可以自己安排，可多選，輸出顯示 X/6 及已選項目，匯入舊 C 單時自動還原。
+      </div>
+    </div>
 
     <div style="margin-bottom: 10px;">
       <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
