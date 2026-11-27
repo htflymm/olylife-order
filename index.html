@@ -145,8 +145,36 @@
 <script type="text/babel" data-presets="react">
   const { useState } = React;
 
-  const LOGO = "https://olylife.com/Main/assets/company/logo.png";
-  const ADM  = "https://admin.olylifeint.com/Res/img/product/";
+  // 圖片優先讀自己網站的 img/ 資料夾；找不到才退回官方網址
+  const LOGO = "img/logo.png";   // img/ 裡沒有 logo.png 時會自動改讀官方網址
+  const LOGO_BACKUP = "https://olylife.com/Main/assets/company/logo.png";
+  const ADM  = "img/";
+  // 官方圖片網址（依「OlyLife 官方產品圖片素材庫」2026/11/26 整理，各檔保留原始網址）
+  const OFFICIAL_IMG = {
+    "OLY-HCA002.png":  "https://olylife.com/Main/assets/product/OLY-HCA002.png",      // Tera-P90
+    "OLY-HCA002A.png": "https://olylife.com/Res/img/product/OLY-HCA002A.png",        // P90+
+    "OLY-PKG004.png":  "https://olylife.com/Main/assets/product/OLY-PKG004.png",      // Galaxy G-One
+    "OLY-HCA005.png":  "https://olylife.com/Res/img/product/OLY-HCA005.png",         // A9
+    "OLY-TPC002.png":  "https://www.olylife.com/Res/img/product/OLY-TPC002.png",     // H+ Bar
+    "OLY-TPC003.png":  "https://www.olylife.com/Res/img/product/OLY-TPC003.png",     // 小神吹
+    "OLY-SK-M3.png":   "https://www.olylife.com/Res/img/product/OLY-SK-M3.png",      // 甩脂儀 Shaken
+    // SkyLine：來源 olylife.ir，尚未確認是否為官方網站（2026/11/26）
+    "skyline-sl6-product-shot-10531.webp": "https://olylife.ir/media/products/skyline-sl6/images/skyline-sl6-product-shot-10531.webp",
+  };
+  // 清單裡沒有的商品（如 SkyLine）才用的通用備援目錄
+  const ADM_BACKUPS = [
+    "https://olylife.com/Main/assets/product/",
+    "https://admin.olylifeint.com/Res/img/product/",
+  ];
+  // 讀圖順序：自己的 img/ → 官方指定網址 → 通用備援
+  function imgCandidates(src) {
+    if (!src) return [];
+    const file = src.replace(ADM, "");
+    const list = [src];
+    if (OFFICIAL_IMG[file]) list.push(OFFICIAL_IMG[file]);
+    else ADM_BACKUPS.forEach(d => list.push(d + file));
+    return list;
+  }
 
   // ── Product catalogue ─────────────────────────────────────────────
   // Names aligned with official OlyLife product codes
@@ -174,7 +202,7 @@
       name:"THZ Tera-P90+",
       eng:"OlyLife THZ Tera-P90+",
       price:2000,
-      img: ADM+"OLY-PKG003.png",
+      img: ADM+"OLY-HCA002A.png",   // P90+ 官方圖檔
       note:"附凝膠套組：",
       note2:"青春亮彩凝膠 x14 ＋",
       note3:"舒緩凝膠 x14",
@@ -237,7 +265,7 @@
       name:"SkyLine 智能雲感衛生棉",
       eng:"OlyLife Skyline Package",
       price:500,
-      img: ADM+"OLY-SL-6-P.png",
+      img: ADM+"skyline-sl6-product-shot-10531.webp",   // SkyLine SL-6
       note:"5大組共30盒540片",
       videos:[
         { id:"7zyz2VkDw2U", label:"產品介紹" },
@@ -277,7 +305,10 @@
 
   // ── ProdImage: graceful fallback if image fails to load ───────────
   function ProdImage({src, name}) {
-    const [failed, setFailed] = useState(false);
+    const [tries, setTries] = useState(0);
+    const candidates = imgCandidates(src);
+    const failed = tries >= candidates.length;
+    const realSrc = candidates[tries];
     if (!src || failed) {
       return (
         <div className="prod-img-wrap">
@@ -287,7 +318,7 @@
     }
     return (
       <div className="prod-img-wrap">
-        <img src={src} alt={name} onError={() => setFailed(true)} />
+        <img src={realSrc} alt={name} onError={() => setTries(t => t + 1)} />
       </div>
     );
   }
@@ -663,7 +694,10 @@
             <img
               src={LOGO} alt="OlyLife"
               style={{height:42, objectFit:"contain"}}
-              onError={() => setLogoFailed(true)}
+              onError={(e) => {
+                if (e.currentTarget.src !== LOGO_BACKUP) e.currentTarget.src = LOGO_BACKUP;
+                else setLogoFailed(true);
+              }}
             />
           ) : (
             <div style={{fontWeight:700, fontSize:"1.6rem", color:"#1e7a33", letterSpacing:"0.15em"}}>
